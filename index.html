@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Control de Producción de Café Andino</title>
+    <style>
+        body {
+            background-color: #f0f8ff;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            color: black; 
+            padding: 15px;
+        }
+
+        .contenedor {
+            width: 70%;
+            margin: 30px auto;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .excelente { color: green; font-weight: bold; }
+        .buena { color: orange; font-weight: bold; }
+        .aceptable { color: yellow; font-weight: bold; }
+        .deficiente { color: red; font-weight: bold; }
+        .rechazado { color: darkred; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>Control de Producción de Café Andino</h1>
+    <div id="resultado"></div>
+
+    <script>
+        let supervisor = prompt("Ingrese el nombre del supervisor:");
+        let tipoCafe = parseInt(prompt("Ingrese el tipo de café procesado (1-5):\n1 - Café Suave Tradicional\n2 - Café Intenso\n3 - Café Exportación\n4 - Café Orgánico\n5 - Café Premium Especial"));
+
+        let costoPorKilo;
+        switch (tipoCafe) {
+            case 1: costoPorKilo = 8000; break;
+            case 2: costoPorKilo = 9000; break;
+            case 3: costoPorKilo = 12000; break;
+            case 4: costoPorKilo = 13500; break;
+            case 5: costoPorKilo = 15000; break;
+            default:
+                alert("Opción inválida, se asignará Café Suave Tradicional.");
+                costoPorKilo = 8000;
+        }
+
+        let lotes = [];
+        let continuar = true;
+        while (continuar) {
+            let kilos = parseInt(prompt("Ingrese la cantidad de kilos procesados en el lote:"));
+            let porcentajeDefectuoso = parseFloat(prompt("Ingrese el porcentaje de defectuosos en el lote:"));
+
+            let calidad;
+            if (porcentajeDefectuoso < 2) {
+                calidad = "Calidad excelente";
+            } else if (porcentajeDefectuoso < 5) {
+                calidad = "Buena calidad";
+            } else if (porcentajeDefectuoso < 8) {
+                calidad = "Aceptable";
+            } else if (porcentajeDefectuoso < 10) {
+                calidad = "Deficiente";
+            } else {
+                calidad ="Rechazado";
+            }
+
+            lotes.push({ kilos, porcentajeDefectuoso, calidad });
+
+            let respuesta = prompt("¿Desea ingresar otro lote? (si/no)").toLowerCase();
+            if (respuesta !== "si") continuar = false;
+        }
+
+        let totalKilos = 0;
+        let totalDefectuosos = 0;
+        let costoTotal = 0;
+
+        lotes.forEach(lote => {
+            totalKilos += lote.kilos;
+            totalDefectuosos += (lote.kilos * lote.porcentajeDefectuoso) / 100;
+            costoTotal += lote.kilos * costoPorKilo;
+        });
+
+        let porcentajeDefectuosoTotal = (totalDefectuosos / totalKilos) * 100;
+
+        document.getElementById("resultado").innerHTML = `
+            <div class='contenedor'>
+                <h2>Resultados de la Producción</h2>
+                <p><strong>Supervisor:</strong> ${supervisor}</p>
+                <p><strong>Café procesado:</strong> ${["Café Suave Tradicional", "Café Intenso", "Café Exportación", "Café Orgánico", "Café Premium Especial"][tipoCafe - 1]}</p>
+                
+                <p><strong>Total de kilos procesados:</strong> ${totalKilos}</p>
+                <p><strong>Total de kilos defectuosos:</strong> ${totalDefectuosos.toFixed(2)}</p>
+                <p><strong>% de defectuosos:</strong> ${porcentajeDefectuosoTotal.toFixed(2)}%</p>
+                <p><strong>Costo total de producción:</strong> $${costoTotal.toLocaleString()}</p>
+
+                <h3>Detalles por Lote</h3>
+                ${lotes.map((lote, index) => `
+                    <p>
+                        <strong>Lote ${index + 1}:</strong> Kilos procesados: ${lote.kilos}, 
+                        % Defectuosos: ${lote.porcentajeDefectuoso}%, 
+                        Calificación: <span class="${lote.calidad.toLowerCase().replace(" ", "")}">${lote.calidad}</span>
+                    </p>
+                `).join('')}
+            </div>
+        `;
+    </script>
+</body>
+</html>
